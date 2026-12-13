@@ -1,0 +1,28 @@
+name: Triage
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: triage-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIAGE: ${{ secrets.TRIAGE }}
+        run: |
+          test -n "$TRIAGE"
+          printf '%s' "$TRIAGE" | base64 -d > "$RUNNER_TEMP/triage.mjs"
+          node "$RUNNER_TEMP/triage.mjs"
