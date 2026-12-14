@@ -179,7 +179,7 @@ Found a flaw in the crypto, the derivation, or the client? [**Report it privatel
 <!-- credits:start -->
 ## Credits
 
-PrivacyNotes is shaped by the people who report bugs and ask for features in our issues. 153 people have opened an issue, and 764 reports are now fixed or built.
+PrivacyNotes is shaped by the people who report bugs and ask for features in our issues. 153 people have opened an issue, and 765 reports are now fixed or built.
 
 <p align="center">
 <a href="https://github.com/tech2-user" title="tech2-user, 112 shipped"><img src="https://github.com/tech2-user.png?size=112" width="56" height="56" alt="tech2-user"></a>
@@ -187,7 +187,7 @@ PrivacyNotes is shaped by the people who report bugs and ask for features in our
 <a href="https://github.com/hall9989" title="hall9989, 36 shipped"><img src="https://github.com/hall9989.png?size=112" width="56" height="56" alt="hall9989"></a>
 <a href="https://github.com/scamidge" title="scamidge, 35 shipped"><img src="https://github.com/scamidge.png?size=112" width="56" height="56" alt="scamidge"></a>
 <a href="https://github.com/snogglefromp" title="snogglefromp, 32 shipped"><img src="https://github.com/snogglefromp.png?size=112" width="56" height="56" alt="snogglefromp"></a>
-<a href="https://github.com/MrJarvisHere" title="MrJarvisHere, 30 shipped"><img src="https://github.com/MrJarvisHere.png?size=112" width="56" height="56" alt="MrJarvisHere"></a>
+<a href="https://github.com/MrJarvisHere" title="MrJarvisHere, 31 shipped"><img src="https://github.com/MrJarvisHere.png?size=112" width="56" height="56" alt="MrJarvisHere"></a>
 <a href="https://github.com/Real-Fruit-Snacks" title="Real-Fruit-Snacks, 30 shipped"><img src="https://github.com/Real-Fruit-Snacks.png?size=112" width="56" height="56" alt="Real-Fruit-Snacks"></a>
 <a href="https://github.com/AndreFeliciano" title="AndreFeliciano, 29 shipped"><img src="https://github.com/AndreFeliciano.png?size=112" width="56" height="56" alt="AndreFeliciano"></a>
 <a href="https://github.com/amirhafez69" title="amirhafez69, 23 shipped"><img src="https://github.com/amirhafez69.png?size=112" width="56" height="56" alt="amirhafez69"></a>
@@ -195,8 +195,8 @@ PrivacyNotes is shaped by the people who report bugs and ask for features in our
 <a href="https://github.com/mburr" title="mburr, 15 shipped"><img src="https://github.com/mburr.png?size=112" width="56" height="56" alt="mburr"></a>
 <a href="https://github.com/laulaugaby" title="laulaugaby, 15 shipped"><img src="https://github.com/laulaugaby.png?size=112" width="56" height="56" alt="laulaugaby"></a>
 <a href="https://github.com/thediamondgeezer" title="thediamondgeezer, 13 shipped"><img src="https://github.com/thediamondgeezer.png?size=112" width="56" height="56" alt="thediamondgeezer"></a>
-<a href="https://github.com/les-incompetent" title="les-incompetent, 12 shipped"><img src="https://github.com/les-incompetent.png?size=112" width="56" height="56" alt="les-incompetent"></a>
 <a href="https://github.com/LTR26" title="LTR26, 12 shipped"><img src="https://github.com/LTR26.png?size=112" width="56" height="56" alt="LTR26"></a>
+<a href="https://github.com/les-incompetent" title="les-incompetent, 12 shipped"><img src="https://github.com/les-incompetent.png?size=112" width="56" height="56" alt="les-incompetent"></a>
 <a href="https://github.com/deftly1970" title="deftly1970, 11 shipped"><img src="https://github.com/deftly1970.png?size=112" width="56" height="56" alt="deftly1970"></a>
 <a href="https://github.com/grub-basket" title="grub-basket, 11 shipped"><img src="https://github.com/grub-basket.png?size=112" width="56" height="56" alt="grub-basket"></a>
 <a href="https://github.com/modeselektor22" title="modeselektor22, 11 shipped"><img src="https://github.com/modeselektor22.png?size=112" width="56" height="56" alt="modeselektor22"></a>
@@ -223,13 +223,13 @@ PrivacyNotes is shaped by the people who report bugs and ask for features in our
 <a href="https://github.com/ylnztrkk" title="ylnztrkk, 4 shipped"><img src="https://github.com/ylnztrkk.png?size=112" width="56" height="56" alt="ylnztrkk"></a>
 <a href="https://github.com/Xarcell" title="Xarcell, 3 shipped"><img src="https://github.com/Xarcell.png?size=112" width="56" height="56" alt="Xarcell"></a>
 <a href="https://github.com/tactfuljeer" title="tactfuljeer, 3 shipped"><img src="https://github.com/tactfuljeer.png?size=112" width="56" height="56" alt="tactfuljeer"></a>
+<a href="https://github.com/mr-ukrist" title="mr-ukrist, 3 shipped"><img src="https://github.com/mr-ukrist.png?size=112" width="56" height="56" alt="mr-ukrist"></a>
 <a href="https://github.com/stepoviy-hub" title="stepoviy-hub, 3 shipped"><img src="https://github.com/stepoviy-hub.png?size=112" width="56" height="56" alt="stepoviy-hub"></a>
 <a href="https://github.com/adrcotfas" title="adrcotfas, 3 shipped"><img src="https://github.com/adrcotfas.png?size=112" width="56" height="56" alt="adrcotfas"></a>
 <a href="https://github.com/ameetjeeva" title="ameetjeeva, 3 shipped"><img src="https://github.com/ameetjeeva.png?size=112" width="56" height="56" alt="ameetjeeva"></a>
 <a href="https://github.com/clouderadaze" title="clouderadaze, 3 shipped"><img src="https://github.com/clouderadaze.png?size=112" width="56" height="56" alt="clouderadaze"></a>
 <a href="https://github.com/Duckto" title="Duckto, 3 shipped"><img src="https://github.com/Duckto.png?size=112" width="56" height="56" alt="Duckto"></a>
 <a href="https://github.com/lprell" title="lprell, 3 shipped"><img src="https://github.com/lprell.png?size=112" width="56" height="56" alt="lprell"></a>
-<a href="https://github.com/mr-ukrist" title="mr-ukrist, 3 shipped"><img src="https://github.com/mr-ukrist.png?size=112" width="56" height="56" alt="mr-ukrist"></a>
 <a href="https://github.com/simonthexylem" title="simonthexylem, 3 shipped"><img src="https://github.com/simonthexylem.png?size=112" width="56" height="56" alt="simonthexylem"></a>
 <a href="https://github.com/texinick" title="texinick, 3 shipped"><img src="https://github.com/texinick.png?size=112" width="56" height="56" alt="texinick"></a>
 </p>
