@@ -1,10 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
-
-const findings = [];
-const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
-  .split('\0')
-  .filter(Boolean);
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const rules = [
   {
@@ -28,8 +25,8 @@ const rules = [
     pattern: /(?:LD[\s_-]*Bluetooth|ldbluetooth|com\.[A-Za-z0-9_.]*ld[A-Za-z0-9_.]*bluetooth)/gi,
   },
   {
-    name: 'Android screen capture or mirroring capability',
-    pattern: /\b(?:MediaProjectionManager|MediaProjection|createVirtualDisplay|DISPLAY_SERVICE)\b/g,
+    name: 'Screen capture or mirroring capability',
+    pattern: /\b(?:MediaProjectionManager|MediaProjection|createVirtualDisplay|DISPLAY_SERVICE|getDisplayMedia|captureVisibleTab|desktopCapture|CGDisplayStream\w*|SCScreenshotManager|ScreenCaptureKit|RPScreenRecorder|GraphicsCapturePicker|Windows\.Graphics\.Capture|CopyFromScreen|XGetImage|XShmGetImage)\b/gi,
   },
   {
     name: 'Android accessibility or notification interception capability',
@@ -39,25 +36,33 @@ const rules = [
     name: 'Android high-risk history or message access',
     pattern: /\b(?:READ_HISTORY_BOOKMARKS|READ_SMS|READ_CALL_LOG|READ_CONTACTS|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES)\b/g,
   },
+  {
+    name: 'Browser history or password collection API',
+    pattern: /\b(?:chrome\.history\.(?:search|query)|chrome\.passwordsPrivate|browser\.history\.(?:search|query)|passwordsPrivate)\b/gi,
+  },
 ];
 
-for (const file of files) {
-  if (file === '.github/scripts/security-scan.mjs') continue;
+const ignoredFiles = new Set([
+  '.github/scripts/security-scan.mjs',
+  '.github/scripts/security-scan.test.mjs',
+]);
 
-  let text;
-  try {
-    if (!statSync(file).isFile()) continue;
-    if (statSync(file).size > 1024 * 1024) continue;
-    text = readFileSync(file, 'utf8');
-  } catch {
-    continue;
-  }
+export function scanText(file, text) {
+  if (ignoredFiles.has(file)) return [];
 
+  const findings = [];
   for (const rule of rules) {
     rule.pattern.lastIndex = 0;
     let match;
     while ((match = rule.pattern.exec(text)) !== null) {
       const value = match[0];
+      // This user-invoked capture is limited to scanning a QR code in the active tab.
+      if (
+        rule.name === 'Screen capture or mirroring capability'
+        && file === 'application/packages/extension/entrypoints/popup/AddLoginView.tsx'
+        && value === 'captureVisibleTab'
+      ) continue;
+
       const context = text.slice(Math.max(0, match.index - 80), match.index + value.length + 80);
       if (/EXAMPLE|placeholder|example|test|dummy/i.test(context)) continue;
 
@@ -66,12 +71,58 @@ for (const file of files) {
       break;
     }
   }
+  return findings;
 }
 
-if (findings.length) {
-  console.error('Potential secrets found:');
-  for (const finding of findings) console.error(`- ${finding}`);
-  process.exit(1);
+export function scanArtifactPath(file) {
+  if (ignoredFiles.has(file)) return [];
+  const findings = [];
+  const patterns = [
+    {
+      name: 'Browser password or history export file',
+      pattern: /(?:^|\/)(?:Passwords?\.csv|History\.json|Safari Export(?: [^/]*)?)(?:\/|$)/i,
+    },
+    {
+      name: 'Sensitive recovery export or screen capture file',
+      pattern: /(?:^|\/)[^/]*(?:recovery[-_ ]?(?:phrase|code|qr)|phrase[-_ ]?qr|screenshot|screen[-_ ]?recording)[^/]*\.(?:txt|csv|json|png|jpe?g|webp|mov|mp4)$/i,
+    },
+  ];
+
+  for (const { name, pattern } of patterns) {
+    if (pattern.test(file)) findings.push(`${file}: ${name}`);
+  }
+  return findings;
 }
 
-console.log(`Security scan passed (${files.length} tracked files checked).`);
+function run() {
+  const findings = [];
+  const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
+    .split('\0')
+    .filter(Boolean);
+
+  for (const file of files) {
+    findings.push(...scanArtifactPath(file));
+
+    try {
+      const fileInfo = statSync(file);
+      if (!fileInfo.isFile() || fileInfo.size > 1024 * 1024) continue;
+      findings.push(...scanText(file, readFileSync(file, 'utf8')));
+    } catch (error) {
+      findings.push(`${file}: unable to scan tracked file (${error.message})`);
+      continue;
+    }
+  }
+
+  if (findings.length) {
+    console.error('Potential security risks found:');
+    for (const finding of findings) console.error(`- ${finding}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log(`Security scan passed (${files.length} tracked files checked).`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  run();
+}
