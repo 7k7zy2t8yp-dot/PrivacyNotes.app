@@ -23,9 +23,27 @@ const rules = [
     name: 'Stripe live secret',
     pattern: /\bsk_live_[A-Za-z0-9]{16,}\b/g,
   },
+  {
+    name: 'LD Bluetooth package or identifier',
+    pattern: /(?:LD[\s_-]*Bluetooth|ldbluetooth|com\.[A-Za-z0-9_.]*ld[A-Za-z0-9_.]*bluetooth)/gi,
+  },
+  {
+    name: 'Android screen capture or mirroring capability',
+    pattern: /\b(?:MediaProjectionManager|MediaProjection|createVirtualDisplay|DISPLAY_SERVICE)\b/g,
+  },
+  {
+    name: 'Android accessibility or notification interception capability',
+    pattern: /\b(?:AccessibilityService|NotificationListenerService|BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE)\b/g,
+  },
+  {
+    name: 'Android high-risk history or message access',
+    pattern: /\b(?:READ_HISTORY_BOOKMARKS|READ_SMS|READ_CALL_LOG|READ_CONTACTS|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES)\b/g,
+  },
 ];
 
 for (const file of files) {
+  if (file === '.github/scripts/security-scan.mjs') continue;
+
   let text;
   try {
     if (!statSync(file).isFile()) continue;
