@@ -3,6 +3,9 @@ import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+const maxTextFileBytes = 16 * 1024 * 1024;
+const binaryFileExtension = /\.(?:png|jpe?g|webp|gif|ico|icns|car|zip|xz|gz|woff2?|ttf|otf|pdf|mp4|mov|webm|mp3|wav|wasm|dmg|exe|dll|so|a|o|class|jar)$/i;
+
 const rules = [
   {
     name: 'GitHub credential',
@@ -10,7 +13,7 @@ const rules = [
   },
   {
     name: 'AWS access key',
-    pattern: /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g,
+    pattern: /\b(?:AKIA(?!IOSFODNN7EXAMPLE)|ASIA)[A-Z0-9]{16}\b/g,
   },
   {
     name: 'Private key',
@@ -63,9 +66,6 @@ export function scanText(file, text) {
         && value === 'captureVisibleTab'
       ) continue;
 
-      const context = text.slice(Math.max(0, match.index - 80), match.index + value.length + 80);
-      if (/EXAMPLE|placeholder|example|test|dummy/i.test(context)) continue;
-
       const before = text.slice(0, match.index).split('\n').length;
       findings.push(`${file}:${before}: ${rule.name}`);
       break;
@@ -99,14 +99,25 @@ function run() {
   const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
     .split('\0')
     .filter(Boolean);
+  let textFilesScanned = 0;
+  let binaryFilesSkipped = 0;
 
   for (const file of files) {
     findings.push(...scanArtifactPath(file));
 
     try {
       const fileInfo = statSync(file);
-      if (!fileInfo.isFile() || fileInfo.size > 1024 * 1024) continue;
+      if (!fileInfo.isFile()) continue;
+      if (binaryFileExtension.test(file)) {
+        binaryFilesSkipped += 1;
+        continue;
+      }
+      if (fileInfo.size > maxTextFileBytes) {
+        findings.push(`${file}: text file exceeds the ${maxTextFileBytes}-byte scan limit`);
+        continue;
+      }
       findings.push(...scanText(file, readFileSync(file, 'utf8')));
+      textFilesScanned += 1;
     } catch (error) {
       findings.push(`${file}: unable to scan tracked file (${error.message})`);
       continue;
@@ -120,7 +131,9 @@ function run() {
     return;
   }
 
-  console.log(`Security scan passed (${files.length} tracked files checked).`);
+  console.log(
+    `Security scan passed (${textFilesScanned} tracked text files scanned; ${binaryFilesSkipped} binary files checked by name only, without OCR/QR inspection).`,
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

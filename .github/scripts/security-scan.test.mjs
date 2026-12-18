@@ -28,6 +28,17 @@ test('detects browser history/password collection APIs without flagging import d
   assert.deepEqual(scanText('docs/import.md', 'Import your browser passwords from Passwords.csv.'), []);
 });
 
+test('suppresses only the published AWS example key, not unrelated nearby findings', () => {
+  assert.deepEqual(
+    scanText('src/aws.ts', 'AKIAIOSFODNN7EXAMPLE'),
+    [],
+  );
+  assert.match(
+    scanText('src/aws.ts', 'AKIA1234567890123456').join('\n'),
+    /AWS access key/,
+  );
+});
+
 test('detects sensitive export and screenshot artifacts by tracked path', () => {
   assert.match(
     scanArtifactPath('Downloads/Safari Export 2026-12-17 5/History.json').join('\n'),
@@ -44,7 +55,17 @@ test('detects sensitive export and screenshot artifacts by tracked path', () => 
   assert.deepEqual(scanArtifactPath('assets/app.webp'), []);
 });
 
-test('ignores examples and its own scanner/test fixtures', () => {
-  assert.deepEqual(scanText('docs/security.md', 'Example: use getDisplayMedia here.'), []);
+test('does not suppress real indicators because nearby text says test or example', () => {
+  assert.match(
+    scanText('src/capture.ts', '// test fixture\ngetDisplayMedia();').join('\n'),
+    /Screen capture or mirroring capability/,
+  );
+  assert.match(
+    scanText('docs/security.md', 'Example: use getDisplayMedia here.').join('\n'),
+    /Screen capture or mirroring capability/,
+  );
+});
+
+test('ignores its own scanner test fixtures', () => {
   assert.deepEqual(scanText('.github/scripts/security-scan.test.mjs', 'Passwords.csv'), []);
 });
