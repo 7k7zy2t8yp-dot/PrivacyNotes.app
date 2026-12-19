@@ -478,7 +478,7 @@ export function SyncOptionsModal({ onClose, onOpenUpgrade, onSignOut, onSyncNow,
 
   async function handleRevoke(target: RevokeTarget) {
     if (!authed) return;
-    setBusy(target.slot.key);
+    setBusy(target.kind === 'others' ? 'other-devices' : target.slot.key);
     setError(null);
     const { data: sessData } = await supabase.auth.getSession();
     const session = sessData.session;
