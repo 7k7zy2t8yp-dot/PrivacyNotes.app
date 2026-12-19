@@ -81,6 +81,7 @@ export function DevicesSection({ authed, busy, cooldownDevices, deviceLabels, de
               const INITIAL_SHARED = 5;
               const visibleSlots = showAllDevices ? slots : slots.slice(0, INITIAL_SLOTS);
               const totalActive = slots.reduce((sum, s) => sum + s.rows.length, 0);
+              const otherRows = slots.flatMap((slot) => slot.rows.filter((row) => row.device_id !== authed?.deviceId));
               const toggleSlot = (key: string) => setExpandedSlots((prev) => {
                 const next = new Set(prev);
                 if (next.has(key)) next.delete(key);
@@ -162,6 +163,17 @@ export function DevicesSection({ authed, busy, cooldownDevices, deviceLabels, de
                   })()
                 ))}
               </ul>
+              {otherRows.length > 0 && (
+                <Button
+                  action="remove"
+                  variant="danger"
+                  disabled={busy !== null}
+                  onClick={() => setConfirm({ kind: 'others', rows: otherRows as [DeviceRow, ...DeviceRow[]] })}
+                  className="w-full mt-2"
+                >
+                  {t('devices.removeOthers')}
+                </Button>
+              )}
               {slots.length > INITIAL_SLOTS && words && (
                 <Button
                   variant="secondary"

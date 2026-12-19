@@ -12,8 +12,10 @@ import { deviceVersionFloor, isBelowFloor } from '../deviceLook';
 import { formatRelative } from '../intlFormat';
 import { Badge, Button, IconButton, Modal, ModalFooter } from '../ui';
 
-/** What Remove acts on: one row of a slot, or every row in it. */
-export type RevokeTarget = { slot: DeviceSlot; rows: [DeviceRow, ...DeviceRow[]] };
+/** What Remove acts on: one row of a slot, every row in it, or every other device. */
+export type RevokeTarget =
+  | { kind?: 'slot'; slot: DeviceSlot; rows: [DeviceRow, ...DeviceRow[]] }
+  | { kind: 'others'; rows: [DeviceRow, ...DeviceRow[]] };
 
 /**
  * Name line plus the meta that tells two identically named rows apart. The
@@ -154,7 +156,11 @@ export function RevokeConfirm({
 }) {
   const { t } = useTranslation('settings');
 
-  const { slot, rows } = target;
+  const removesOthers = target.kind === 'others';
+  const slot = target.kind === 'others'
+    ? { key: 'other-devices', rows: target.rows, lastSeenAt: target.rows[0].last_seen_at, isSelf: false }
+    : target.slot;
+  const { rows } = target;
   // A whole-slot removal frees the slot; a single row out of several does not.
   const wholeSlot = rows.length === slot.rows.length;
   const removesSelf = rows.some((row) => row.device_id === selfDeviceId);
@@ -163,8 +169,12 @@ export function RevokeConfirm({
   const name = deviceLabelOf(labels, row.device_id) ?? row.device_name;
 
   return (
-    <Modal onClose={onCancel} layer="z-[60]" title={wholeSlot ? t('revoke.title', { name }) : t('revoke.titleInstall')} className="max-w-sm p-6 space-y-4">
-        {!wholeSlot && (
+    <Modal onClose={onCancel} layer="z-[60]" title={removesOthers ? t('revoke.titleOthers') : wholeSlot ? t('revoke.title', { name }) : t('revoke.titleInstall')} className="max-w-sm p-6 space-y-4">
+        {removesOthers ? (
+          <p className="text-body text-pn-muted leading-relaxed">
+            {t('revoke.bodyOthers', { count: rows.length })}
+          </p>
+        ) : !wholeSlot && (
           <p className="text-body text-pn-soft">
             <span dir="auto">{name}</span>
             {' · '}
@@ -172,14 +182,16 @@ export function RevokeConfirm({
             {` · ${t('devices.added', { time: formatRelative(row.created_at) })} · ${t('devices.lastActive', { time: formatRelative(row.last_seen_at) })}`}
           </p>
         )}
-        <p className="text-body text-pn-muted leading-relaxed">
-          {removesSelf
-            ? `${t('revoke.bodySelf')}${rows.length > 1 ? ` ${t('revoke.bodyRemoveAll', { count: rows.length })}` : ''}`
-            : wholeSlot
-              ? `${t('revoke.bodyOther')}${rows.length > 1 ? ` ${t('revoke.bodyRemoveAll', { count: rows.length })}` : ''}`
-              : `${t('revoke.bodyInstall')} ${t('revoke.bodyInstallOthers', { count: othersLeft })}`}
-        </p>
-        {!isPro && !removesSelf && (
+        {!removesOthers && (
+          <p className="text-body text-pn-muted leading-relaxed">
+            {removesSelf
+              ? `${t('revoke.bodySelf')}${rows.length > 1 ? ` ${t('revoke.bodyRemoveAll', { count: rows.length })}` : ''}`
+              : wholeSlot
+                ? `${t('revoke.bodyOther')}${rows.length > 1 ? ` ${t('revoke.bodyRemoveAll', { count: rows.length })}` : ''}`
+                : `${t('revoke.bodyInstall')} ${t('revoke.bodyInstallOthers', { count: othersLeft })}`}
+          </p>
+        )}
+        {!isPro && !removesSelf && !removesOthers && (
           <p className="text-small text-pn-muted leading-relaxed">
             {wholeSlot ? t('revoke.freeNote') : t('revoke.freeNoteKept')}
           </p>

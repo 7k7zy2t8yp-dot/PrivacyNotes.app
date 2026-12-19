@@ -164,6 +164,7 @@
     "update": "Update",
     "updateHint": "This version can no longer sync. Update the app on this device.",
     "removeAll": "Remove all",
+    "removeOthers": "Remove all other devices",
     "showAllInstalls": "Show all {{count}} installs",
     "recentlyRemoved": "Recently removed",
     "removedAt": "Removed {{time}}",
@@ -206,6 +207,9 @@
   },
   "revoke": {
     "title": "Remove “{{name}}”?",
+    "titleOthers": "Remove all other devices?",
+    "bodyOthers_one": "This device stays connected. {{count}} other install is signed out the next time it syncs.",
+    "bodyOthers_other": "This device stays connected. {{count}} other installs are signed out the next time they sync.",
     "titleInstall": "Remove this install?",
     "bodySelf": "This will reset your device registration. Your session stays active. The device re-registers itself immediately.",
     "bodyOther": "This device is signed out the next time it syncs.",
